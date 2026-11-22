@@ -1,0 +1,16 @@
+ssh -V
+ssh-keygen -t ed25519 -C "prabakaranraja@gmail.com"
+eval "$(ssh-agent -s)"
+cat ~/.ssh/id_ed25519.pub
+
+git config --global user.name "prabakaranrajaa"
+git config --global user.email "prabakaranraja@gmail.com"
+git config --global --list
+
+git init
+git add .
+git branch -M main
+git commit -m "first commit"
+git remote add origin git@github.com:prabakaranrajaa/fedoradux.git
+git remote -v
+git push -u origin main
