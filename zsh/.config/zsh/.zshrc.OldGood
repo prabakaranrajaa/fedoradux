@@ -1,0 +1,433 @@
+# ============================================================
+# ZSH CONFIGURATION
+# Fedora | Zinit | Powerlevel10k | Developer Environment
+# ============================================================
+
+[[ -o interactive ]] || return
+
+# fastfetch (once per session)
+if [[ -z "$FASTFETCH_SHOWN" ]] && command -v fastfetch >/dev/null; then
+  FASTFETCH_SHOWN=1
+  fastfetch
+fi
+
+# ------------------------------------------------------------
+# 1. XDG DIRECTORIES
+# Already configured in /etc/zshenv
+# ------------------------------------------------------------
+
+: ${XDG_CONFIG_HOME:="$HOME/.config"}
+: ${XDG_DATA_HOME:="$HOME/.local/share"}
+: ${XDG_CACHE_HOME:="$HOME/.cache"}
+: ${XDG_STATE_HOME:="$HOME/.local/state"}
+: ${ZDOTDIR:="$XDG_CONFIG_HOME/zsh"}
+
+# ------------------------------------------------------------
+# 2. POWERLEVEL10K INSTANT PROMPT
+# Keep near the top. Avoid console output before this block.
+# ------------------------------------------------------------
+
+if [[ -r "$XDG_CACHE_HOME"/p10k-instant-prompt-"${(%):-%n}".zsh ]]; then
+  source "$XDG_CACHE_HOME"/p10k-instant-prompt-"${(%):-%n}".zsh
+fi
+
+# ------------------------------------------------------------
+# 3. ENVIRONMENT
+# ------------------------------------------------------------
+
+export EDITOR="nvim"
+export VISUAL="nvim"
+export PAGER="less"
+export LESS="-R"
+
+export LANG="en_US.UTF-8"
+export LC_ALL="en_US.UTF-8"
+
+# Unique PATH entries
+typeset -U path PATH
+
+# Rust
+[[ -d "$HOME/.cargo/bin" ]] && path=("$HOME/.cargo/bin" $path)
+
+# Go
+[[ -d "$HOME/go/bin" ]] && path=("$HOME/go/bin" $path)
+
+# Bun
+if [[ -d "$HOME/.bun/bin" ]]; then
+  export BUN_INSTALL="$HOME/.bun"
+  path=("$BUN_INSTALL/bin" $path)
+fi
+
+# ------------------------------------------------------------
+# 4. ZINIT
+# ------------------------------------------------------------
+
+ZINIT_HOME="$XDG_DATA_HOME/zinit/zinit.git"
+
+if [[ ! -f "$ZINIT_HOME/zinit.zsh" ]]; then
+  command mkdir -p "${ZINIT_HOME:h}"
+  command git clone --depth=1 \
+    https://github.com/zdharma-continuum/zinit \
+    "$ZINIT_HOME"
+fi
+
+source "$ZINIT_HOME/zinit.zsh"
+
+autoload -Uz _zinit
+(( ${+_comps} )) && _comps[zinit]=_zinit
+
+# ------------------------------------------------------------
+# 5. POWERLEVEL10K
+# ------------------------------------------------------------
+
+zinit ice depth=1
+zinit light romkatv/powerlevel10k
+
+# ------------------------------------------------------------
+# 6. SHELL OPTIONS
+# ------------------------------------------------------------
+
+setopt AUTO_CD
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+setopt PUSHD_SILENT
+
+setopt INTERACTIVE_COMMENTS
+setopt NO_BEEP
+setopt EXTENDED_GLOB
+setopt NO_CASE_GLOB
+
+# ------------------------------------------------------------
+# 7. HISTORY
+# ------------------------------------------------------------
+
+HISTFILE="$XDG_CONFIG_HOME/zsh/history"
+HISTSIZE=100000
+SAVEHIST=100000
+
+command mkdir -p "${HISTFILE:h}"
+
+setopt APPEND_HISTORY
+setopt INC_APPEND_HISTORY
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_IGNORE_SPACE
+setopt HIST_REDUCE_BLANKS
+setopt HIST_VERIFY
+
+setopt SHARE_HISTORY
+
+# Capture commands before execution
+function zshaddhistory() {
+    emulate -L zsh
+
+    # Remove line continuations
+    LASTHIST=${1//$'\\\n'/}
+
+    # Keep in session history, but don't write to disk yet
+    return 2
+}
+
+# Save successful commands after execution
+function _save_successful_history() {
+    local cmd_status=$?
+
+    if (( cmd_status == 0 )) &&
+       [[ -n ${LASTHIST//[[:space:]]/} && -n "$HISTFILE" ]]; then
+
+        print -sr -- "${LASTHIST%%$'\n'}"
+    fi
+
+    LASTHIST=""
+}
+
+# Register without overriding Powerlevel10k hooks.
+autoload -Uz add-zsh-hook
+
+# Run our hook before other precmd hooks.
+precmd_functions=(
+    _save_successful_history
+    ${precmd_functions:#_save_successful_history}
+)
+
+# ------------------------------------------------------------
+# 8. COMPLETION
+# ------------------------------------------------------------
+
+autoload -Uz compinit
+
+command mkdir -p "$XDG_CACHE_HOME/zsh"
+
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+
+[[ -n "$LS_COLORS" ]] &&
+  zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# ------------------------------------------------------------
+# 10. ZINIT PLUGINS
+# Loading order matters.
+# ------------------------------------------------------------
+
+# FZF interactive completion
+zinit light Aloxaf/fzf-tab
+
+# Autosuggestions
+zinit light zsh-users/zsh-autosuggestions
+
+# Syntax highlighting (keep last among these plugins)
+zinit light zdharma-continuum/fast-syntax-highlighting
+
+# Better history search
+zinit light zdharma-continuum/history-search-multi-word
+
+# Git aliases
+zinit snippet OMZP::git
+
+# ------------------------------------------------------------
+# 11. NVM
+# ------------------------------------------------------------
+
+export NVM_LAZY_LOAD=true
+export NVM_COMPLETION=true
+
+zinit ice wait lucid
+zinit light lukechilds/zsh-nvm
+
+# ------------------------------------------------------------
+# 12. FZF
+# ------------------------------------------------------------
+
+# Default search commands
+if (( $+commands[fd] )); then
+  export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+fi
+
+# General appearance
+export FZF_DEFAULT_OPTS="
+--height=60%
+--layout=reverse
+--border=rounded
+--info=inline
+--margin=1
+--padding=1
+--scrollbar='▌'
+--marker='▌'
+--pointer='▶'
+--prompt='❯ '
+--cycle
+--color=fg:#c0caf5,bg:#1a1b26,hl:#7aa2f7
+--color=fg+:#c0caf5,bg+:#292e42,hl+:#7dcfff
+--color=info:#7aa2f7,prompt:#bb9af7,pointer:#bb9af7
+--color=marker:#9ece6a,spinner:#bb9af7,header:#7dcfff
+"
+
+# CTRL+T: File search
+export FZF_CTRL_T_OPTS="
+--multi
+--preview 'if [[ -d {} ]]; then eza --tree --level=2 --icons=auto {}; else bat --color=always --style=numbers --line-range=:300 {}; fi'
+--preview-window=right:60%:wrap
+"
+
+# CTRL+R: History search
+export FZF_CTRL_R_OPTS="
+--height=60%
+--layout=reverse
+--border=rounded
+--info=inline
+--prompt='History ❯ '
+--header='ENTER: Execute | ESC: Cancel'
+--preview 'echo {}'
+--preview-window=down:3:wrap
+"
+
+# ALT+C: Directory search
+export FZF_ALT_C_OPTS="
+--preview 'eza --tree --level=2 --icons=auto {} 2>/dev/null || ls -la {}'
+--preview-window=right:50%
+"
+
+# Initialize FZF
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+
+# ------------------------------------------------------------
+# 13. FZF-TAB
+# ------------------------------------------------------------
+
+zstyle ':fzf-tab:*' switch-group ',' '.'
+
+zstyle ':fzf-tab:complete:cd:*' fzf-preview \
+  'eza --tree --level=2 --icons=auto $realpath 2>/dev/null'
+
+zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview \
+  'eza --tree --level=2 --icons=auto $realpath 2>/dev/null'
+
+zstyle ':fzf-tab:*' fzf-flags \
+  --height=60% \
+  --border=rounded \
+  --layout=reverse
+
+# ------------------------------------------------------------
+# 14. ZOXIDE
+# ------------------------------------------------------------
+
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+
+# ------------------------------------------------------------
+# 15. MODERN CLI
+# ------------------------------------------------------------
+
+if (( $+commands[bat] )); then
+  alias cat='bat --paging=never'
+fi
+
+# -----------------------------------------
+# EZA - Modern replacement for LS
+# -----------------------------------------
+
+if (( $+commands[eza] )); then
+
+  # Basic listings
+  alias ls='eza --icons=auto --group-directories-first'
+  alias ll='eza -lh --icons=auto --git --group-directories-first'
+  alias la='eza -lah --icons=auto --git --group-directories-first'
+  alias l='eza -1 --icons=auto'
+
+  # Sorting
+  alias lt='eza --tree --icons=auto'
+  alias lnew='eza -lah --sort=modified --icons=auto'
+  alias lsize='eza -lah --sort=size --icons=auto'
+
+  # Directory navigation and filtering
+  alias ldir='eza -D --icons=auto'
+  alias lfile='eza -f --icons=auto'
+
+  # Git integration
+  alias lg='eza -lah --git --icons=auto'
+
+  # Tree views
+  alias lt2='eza --tree --level=2 --icons=auto'
+  alias lt3='eza --tree --level=3 --icons=auto'
+
+fi
+
+alias grep='grep --color=auto'
+
+# ------------------------------------------------------------
+# 16. NAVIGATION
+# ------------------------------------------------------------
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# ------------------------------------------------------------
+# 17. DOCKER
+# ------------------------------------------------------------
+
+alias d='docker'
+alias dc='docker compose'
+alias dps='docker ps'
+alias dpa='docker ps -a'
+alias di='docker images'
+alias dlog='docker logs -f'
+
+# ------------------------------------------------------------
+# 18. NODE.JS
+# ------------------------------------------------------------
+
+alias ni='npm install'
+alias nr='npm run'
+alias ns='npm start'
+alias nt='npm test'
+alias nb='npm run build'
+
+alias pi='pnpm install'
+alias pd='pnpm dev'
+alias pb='pnpm build'
+
+# ------------------------------------------------------------
+# 19. YAZI
+# ------------------------------------------------------------
+
+if (( $+commands[yazi] )); then
+  function y() {
+    local tmp
+    tmp="$(mktemp "${TMPDIR:-/tmp}/yazi-cwd.XXXXXX")" || return 1
+
+    command yazi "$@" --cwd-file="$tmp"
+    local yazi_status=$?
+
+    if [[ -f "$tmp" ]]; then
+      local cwd
+      cwd="$(<"$tmp")"
+
+      if [[ -n "$cwd" && -d "$cwd" && "$cwd" != "$PWD" ]]; then
+        builtin cd -- "$cwd"
+      fi
+    fi
+
+    command rm -f -- "$tmp"
+    return $yazi_status
+  }
+fi
+
+# ------------------------------------------------------------
+# 20. FEDORA DNF
+# ------------------------------------------------------------
+
+if (( $+commands[dnf5] )); then
+  alias update='sudo dnf5 upgrade --refresh'
+  alias install='sudo dnf5 install'
+  alias remove='sudo dnf5 remove'
+elif (( $+commands[dnf] )); then
+  alias update='sudo dnf upgrade --refresh'
+  alias install='sudo dnf install'
+  alias remove='sudo dnf remove'
+fi
+
+# ------------------------------------------------------------
+# 22. EXTERNAL CONFIGURATION
+# ------------------------------------------------------------
+
+[[ -f "$ZDOTDIR/.zsh_env" ]] &&
+  source "$ZDOTDIR/.zsh_env"
+
+[[ -f "$ZDOTDIR/.zsh_aliases" ]] &&
+  source "$ZDOTDIR/.zsh_aliases"
+
+[[ -f "$ZDOTDIR/.zsh_functions" ]] &&
+  source "$ZDOTDIR/.zsh_functions"
+
+# ------------------------------------------------------------
+# 24. CONFIGURATION SHORTCUTS
+# ------------------------------------------------------------
+
+alias reload='source "$ZDOTDIR/.zshrc"'
+alias zshconfig='$EDITOR "$ZDOTDIR/.zshrc"'
+alias p10kconfig='$EDITOR "$ZDOTDIR/.p10k.zsh"'
+alias aliases='$EDITOR "$ZDOTDIR/.zsh_aliases"'
+
+# ------------------------------------------------------------
+# 25. FINAL FZF KEYBINDINGS
+# Must be after plugins and external configurations.
+# ------------------------------------------------------------
+
+if (( $+commands[fzf] )); then
+fi
+
+# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+# ============================================================
+# END OF ZSH CONFIGURATION
+# ============================================================
