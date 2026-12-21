@@ -393,6 +393,11 @@ install_applications() {
         btop
         cmatrix
         fastfetch
+        tmux
+        lazygit
+        gh
+        luciole
+        qutebrowser
     )
 
     # Install COPR applications only when COPR setup is enabled.
