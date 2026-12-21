@@ -2,20 +2,29 @@
 #!/usr/bin/env bash
 
 # =============================================================================
-# FedoraDux v2.0.0
-# Universal Fedora Linux Setup
+# FedoraDux v1.0.0
+# Complete Automated Fedora Minimal Setup
+#
+# Installation order:
+#   1. Validate Fedora
+#   2. Update system
+#   3. Install basic dependencies
+#   4. Install DUX Modular Shell
+#   5. Install FedoraDux applications
+#   6. Install JetBrainsMono Nerd Font
+#   7. Configure dotfiles with GNU Stow
+#   8. Configure DMS startup
+#   9. Set Zsh as default shell
 #
 # Desktop  : Hyprland + DUX Modular Shell
 # Terminal : Kitty
+# Browser  : Zen Browser
 # Shell    : Zsh
 # Editor   : Neovim
-# Browser  : Zen Browser
 # Files    : Yazi
-# Dotfiles : GNU Stow
 # Font     : JetBrainsMono Nerd Font
-#
-# Platform : Fedora Linux (version-independent)
-# GPU      : AMD / Intel / NVIDIA
+# Dotfiles : GNU Stow
+# Platform : Fedora Linux (all supported releases)
 # =============================================================================
 
 set -Eeuo pipefail
@@ -25,12 +34,18 @@ IFS=$'\n\t'
 # Configuration
 # =============================================================================
 
-readonly VERSION="2.0.0"
-readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+readonly VERSION="1.0.0"
+
+readonly SCRIPT_DIR="$(
+    cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &&
+    pwd -P
+)"
+
 readonly STATE_DIR="${HOME}/.local/state/fedoradux"
 readonly LOG_FILE="${STATE_DIR}/install.log"
 
-readonly DMS_INSTALLER_URL="https://install.duxlabs.dev"
+readonly DMS_INSTALLER="https://install.duxlabs.dev"
+
 readonly FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"
 
 readonly ZEN_COPR="sneexy/zen-browser"
@@ -38,8 +53,12 @@ readonly YAZI_COPR="lihaohong/yazi"
 
 SKIP_UPDATE=false
 SKIP_DMS=false
-SKIP_DOTFILES=false
 SKIP_COPR=false
+SKIP_DOTFILES=false
+SKIP_FONTS=false
+
+PKG_MANAGER=""
+COPR_PLUGIN=""
 
 INSTALLER_TMP=""
 FONT_TMP=""
@@ -49,17 +68,17 @@ FONT_TMP=""
 # =============================================================================
 
 if [[ -t 1 ]]; then
-    readonly GREEN='\033[1;32m'
-    readonly BLUE='\033[1;34m'
-    readonly YELLOW='\033[1;33m'
-    readonly RED='\033[1;31m'
-    readonly RESET='\033[0m'
+    GREEN='\033[1;32m'
+    BLUE='\033[1;34m'
+    YELLOW='\033[1;33m'
+    RED='\033[1;31m'
+    RESET='\033[0m'
 else
-    readonly GREEN=''
-    readonly BLUE=''
-    readonly YELLOW=''
-    readonly RED=''
-    readonly RESET=''
+    GREEN=''
+    BLUE=''
+    YELLOW=''
+    RED=''
+    RESET=''
 fi
 
 # =============================================================================
@@ -99,28 +118,30 @@ cleanup() {
 on_error() {
     local status="$1"
     local line="$2"
-    local command="$3"
 
     trap - ERR
 
     printf "\n${RED}[ ERROR ]${RESET} Installation failed.\n" >&2
     printf "Line: %s\n" "$line" >&2
     printf "Exit code: %s\n" "$status" >&2
-    printf "Command: %s\n" "$command" >&2
     printf "Log: %s\n" "$LOG_FILE" >&2
 
     exit "$status"
 }
 
 trap cleanup EXIT
-trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
+trap 'on_error "$?" "$LINENO"' ERR
 
 # =============================================================================
-# Command helpers
+# Helpers
 # =============================================================================
 
 command_exists() {
     command -v "$1" >/dev/null 2>&1
+}
+
+pkg_install() {
+    sudo "$PKG_MANAGER" install -y "$@"
 }
 
 # =============================================================================
@@ -131,26 +152,30 @@ usage() {
     cat <<EOF
 
 FedoraDux v${VERSION}
-Universal Fedora Linux Setup
+Automated Fedora Minimal Setup
 
 Usage:
     ./install.sh [OPTIONS]
 
 Options:
-    --skip-update      Skip Fedora system update
-    --skip-dms         Skip DUX installation and configuration
-    --skip-dotfiles    Skip GNU Stow dotfiles
-    --skip-copr        Skip third-party COPR repositories
-    -h, --help         Display help
+
+    --skip-update       Skip Fedora system update
+    --skip-dms          Skip DUX installation
+    --skip-copr         Skip third-party repositories
+    --skip-dotfiles     Skip GNU Stow configuration
+    --skip-fonts        Skip font installation
+    -h, --help          Show help
 
 Examples:
+
     ./install.sh
     ./install.sh --skip-update
     ./install.sh --skip-dms
     ./install.sh --skip-dotfiles
-    ./install.sh --skip-copr
+    ./install.sh --skip-fonts
 
-Log:
+Installation log:
+
     ${LOG_FILE}
 
 EOF
@@ -165,11 +190,14 @@ parse_arguments() {
             --skip-dms)
                 SKIP_DMS=true
                 ;;
+            --skip-copr)
+                SKIP_COPR=true
+                ;;
             --skip-dotfiles)
                 SKIP_DOTFILES=true
                 ;;
-            --skip-copr)
-                SKIP_COPR=true
+            --skip-fonts)
+                SKIP_FONTS=true
                 ;;
             -h|--help)
                 usage
@@ -184,11 +212,11 @@ parse_arguments() {
 }
 
 # =============================================================================
-# 1. System validation
+# STEP 1: System validation
 # =============================================================================
 
-check_requirements() {
-    log "Checking system requirements..."
+check_system() {
+    log "Checking Fedora system..."
 
     [[ "$EUID" -ne 0 ]] ||
         die "Do not run FedoraDux as root."
@@ -198,37 +226,38 @@ check_requirements() {
 
     local required_commands=(
         sudo
-        curl
-        getent
         rpm
         tee
         grep
-        find
-        unzip
+        getent
+        id
     )
 
     local cmd
 
     for cmd in "${required_commands[@]}"; do
         command_exists "$cmd" ||
-            die "Required command not found: $cmd"
+            die "Required command missing: $cmd"
     done
+
+    [[ -n "${HOME:-}" && -d "$HOME" ]] ||
+        die "A valid user home directory is required."
 
     sudo -v
 
     info "User: $(id -un)"
-    info "Fedora version: $(rpm -E '%fedora')"
+    info "Fedora: $(rpm -E '%fedora')"
     info "Architecture: $(uname -m)"
     info "Kernel: $(uname -r)"
     info "Repository: $SCRIPT_DIR"
 }
 
 # =============================================================================
-# 2. Package manager detection
+# STEP 2: Detect package manager
 # =============================================================================
 
 detect_package_manager() {
-    log "Detecting Fedora package manager..."
+    log "Detecting package manager..."
 
     if command_exists dnf5; then
         PKG_MANAGER="dnf5"
@@ -243,15 +272,10 @@ detect_package_manager() {
     fi
 
     info "Package manager: $PKG_MANAGER"
-    info "COPR plugin package: $COPR_PLUGIN"
-}
-
-pkg_install() {
-    sudo "$PKG_MANAGER" install -y "$@"
 }
 
 # =============================================================================
-# 3. System update
+# STEP 3: Update Fedora
 # =============================================================================
 
 update_system() {
@@ -264,68 +288,30 @@ update_system() {
 
     sudo "$PKG_MANAGER" upgrade --refresh -y
 
-    info "System update completed."
+    info "Fedora update completed."
 }
 
 # =============================================================================
-# 4. Base dependencies
+# STEP 4: Install basic dependencies
 # =============================================================================
 
 install_dependencies() {
-    log "Installing base dependencies..."
+    log "Installing basic dependencies..."
 
     pkg_install \
-        git \
         curl \
+        git \
         wget \
         unzip \
         tar \
         fontconfig \
         "$COPR_PLUGIN"
 
-    info "Base dependencies installed."
+    info "Basic dependencies installed."
 }
 
 # =============================================================================
-# 5. COPR repositories
-# =============================================================================
-
-enable_copr() {
-    local repository="$1"
-    local enabled_repositories
-
-    log "Checking COPR: $repository"
-
-    enabled_repositories="$(
-        sudo "$PKG_MANAGER" copr list 2>/dev/null || true
-    )"
-
-    if grep -Fq "$repository" <<< "$enabled_repositories"; then
-        info "COPR already enabled: $repository"
-        return
-    fi
-
-    sudo "$PKG_MANAGER" copr enable -y "$repository"
-
-    info "Enabled COPR: $repository"
-}
-
-setup_repositories() {
-    log "Configuring COPR repositories..."
-
-    if [[ "$SKIP_COPR" == true ]]; then
-        warn "COPR configuration skipped."
-        return
-    fi
-
-    enable_copr "$ZEN_COPR"
-    enable_copr "$YAZI_COPR"
-
-    info "COPR repositories configured."
-}
-
-# =============================================================================
-# 6. DUX Modular Shell
+# STEP 5: Install DUX Modular Shell FIRST
 # =============================================================================
 
 install_dms() {
@@ -337,39 +323,57 @@ install_dms() {
     fi
 
     if command_exists dms; then
-        info "DMS is already installed."
+        info "DUX Modular Shell is already installed."
         return
     fi
 
-    INSTALLER_TMP="$(mktemp)"
+    log "Starting official DUX installer..."
 
-    log "Downloading official DUX installer..."
+    # Run the official DUX installer as the normal user.
+    # DUX handles its own installation requirements.
 
-    curl \
-        --fail \
-        --location \
-        --silent \
-        --show-error \
-        "$DMS_INSTALLER_URL" \
-        --output "$INSTALLER_TMP"
-
-    log "Running DUX installer..."
-
-    sh "$INSTALLER_TMP" -c hyprland -t kitty -y
+    curl -fsSL "$DMS_INSTALLER" | sh
 
     export PATH="${HOME}/.local/bin:${HOME}/.cargo/bin:${PATH}"
 
+    hash -r
+
     command_exists dms ||
-        die "DMS installation could not be verified."
+        die "DUX installation could not be verified."
 
-    rm -f -- "$INSTALLER_TMP"
-    INSTALLER_TMP=""
-
-    info "DUX Modular Shell installed."
+    info "DUX Modular Shell installed successfully."
 }
 
 # =============================================================================
-# 7. Applications
+# STEP 6: Configure COPR repositories
+# =============================================================================
+
+enable_copr() {
+    local repository="$1"
+
+    log "Enabling COPR: $repository"
+
+    sudo "$PKG_MANAGER" copr enable -y "$repository"
+
+    info "COPR enabled: $repository"
+}
+
+setup_repositories() {
+    log "Configuring application repositories..."
+
+    if [[ "$SKIP_COPR" == true ]]; then
+        warn "COPR repositories skipped."
+        return
+    fi
+
+    enable_copr "$ZEN_COPR"
+    enable_copr "$YAZI_COPR"
+
+    info "Application repositories configured."
+}
+
+# =============================================================================
+# STEP 7: Install applications
 # =============================================================================
 
 install_applications() {
@@ -378,16 +382,9 @@ install_applications() {
     local packages=(
         hyprland
         kitty
-        zen-browser
-        yazi
         neovim
         zsh
         stow
-        git
-        curl
-        wget
-        unzip
-        tar
         mpv
         eza
         zoxide
@@ -396,8 +393,17 @@ install_applications() {
         btop
         cmatrix
         fastfetch
-        fontconfig
     )
+
+    # Install COPR applications only when COPR setup is enabled.
+    if [[ "$SKIP_COPR" == false ]]; then
+        packages+=(
+            zen-browser
+            yazi
+        )
+    else
+        warn "Zen Browser and Yazi skipped because COPR is disabled."
+    fi
 
     pkg_install "${packages[@]}"
 
@@ -405,18 +411,23 @@ install_applications() {
 }
 
 # =============================================================================
-# 8. JetBrainsMono Nerd Font
+# STEP 8: Install JetBrainsMono Nerd Font
 # =============================================================================
 
 install_fonts() {
     log "Installing JetBrainsMono Nerd Font..."
+
+    if [[ "$SKIP_FONTS" == true ]]; then
+        warn "Font installation skipped."
+        return
+    fi
 
     local font_dir="${HOME}/.local/share/fonts/JetBrainsMono"
 
     mkdir -p "$font_dir"
 
     if fc-list : family | grep -qi "JetBrainsMono Nerd Font"; then
-        info "JetBrainsMono Nerd Font is already installed."
+        info "JetBrainsMono Nerd Font already installed."
         return
     fi
 
@@ -432,7 +443,7 @@ install_fonts() {
         "$FONT_URL" \
         --output "$FONT_TMP"
 
-    log "Extracting font files..."
+    log "Extracting fonts..."
 
     unzip -o "$FONT_TMP" -d "$font_dir"
 
@@ -442,17 +453,17 @@ install_fonts() {
     fc-cache -f "$font_dir"
 
     fc-list : family | grep -qi "JetBrainsMono Nerd Font" ||
-        die "Font installation verification failed."
+        die "JetBrainsMono Nerd Font verification failed."
 
     info "JetBrainsMono Nerd Font installed."
 }
 
 # =============================================================================
-# 9. GNU Stow dotfiles
+# STEP 9: Configure GNU Stow dotfiles
 # =============================================================================
 
 install_dotfiles() {
-    log "Installing FedoraDux dotfiles..."
+    log "Configuring FedoraDux dotfiles..."
 
     if [[ "$SKIP_DOTFILES" == true ]]; then
         warn "Dotfiles installation skipped."
@@ -478,7 +489,7 @@ install_dotfiles() {
         if [[ -d "$SCRIPT_DIR/$package" ]]; then
             available+=("$package")
         else
-            info "Skipping missing package: $package"
+            info "Skipping missing dotfiles: $package"
         fi
     done
 
@@ -507,23 +518,24 @@ install_dotfiles() {
         --target="$HOME" \
         "${available[@]}"
 
-    info "Dotfiles installed successfully."
+    info "Dotfiles configured successfully."
 }
 
 # =============================================================================
-# 10. DMS systemd integration
+# STEP 10: Enable DUX systemd integration
 # =============================================================================
 
 configure_dms() {
-    log "Configuring DMS systemd integration..."
+    log "Configuring DUX startup..."
 
     if [[ "$SKIP_DMS" == true ]]; then
         warn "DMS configuration skipped."
         return
     fi
 
-    command_exists dms ||
+    if ! command_exists dms; then
         die "DMS is not installed."
+    fi
 
     dms systemd enable
 
@@ -531,25 +543,22 @@ configure_dms() {
 }
 
 # =============================================================================
-# 11. Default Zsh shell
+# STEP 11: Configure Zsh
 # =============================================================================
 
 configure_zsh() {
     log "Configuring Zsh..."
 
+    command_exists zsh ||
+        die "Zsh installation not found."
+
+    local username
     local zsh_path
     local current_shell
-    local username
-
-    command_exists zsh ||
-        die "Zsh is not installed."
 
     username="$(id -un)"
     zsh_path="$(command -v zsh)"
     current_shell="$(getent passwd "$username" | cut -d: -f7)"
-
-    [[ -n "$zsh_path" ]] ||
-        die "Zsh executable not found."
 
     if ! grep -Fxq "$zsh_path" /etc/shells; then
         die "$zsh_path is not registered in /etc/shells."
@@ -562,12 +571,40 @@ configure_zsh() {
 
     chsh -s "$zsh_path"
 
-    info "Default shell changed to Zsh."
-    info "Log out and log back in to use Zsh."
+    info "Zsh configured as default shell."
 }
 
 # =============================================================================
-# 12. Installation summary
+# STEP 12: Verify installation
+# =============================================================================
+
+verify_installation() {
+    log "Verifying FedoraDux installation..."
+
+    local applications=(
+        hyprland
+        kitty
+        dms
+        zsh
+        nvim
+        yazi
+        fastfetch
+        stow
+    )
+
+    local app
+
+    for app in "${applications[@]}"; do
+        if command_exists "$app"; then
+            info "$app: installed"
+        else
+            warn "$app: not found"
+        fi
+    done
+}
+
+# =============================================================================
+# STEP 13: Final summary
 # =============================================================================
 
 show_summary() {
@@ -614,7 +651,7 @@ FONT
 DOTFILES
   GNU Stow
 
-LOG
+LOG FILE
   ${LOG_FILE}
 
 NEXT STEP
@@ -626,25 +663,36 @@ EOF
 }
 
 # =============================================================================
-# Main
+# MAIN
 # =============================================================================
 
 main() {
     parse_arguments "$@"
 
-    log "Starting FedoraDux v${VERSION}..."
+    log "Starting FedoraDux v${VERSION}"
 
-    check_requirements
+    check_system
     detect_package_manager
+
     update_system
     install_dependencies
-    setup_repositories
+
+    # DUX is the FIRST desktop installation.
     install_dms
+
+    # Personal applications.
+    setup_repositories
     install_applications
+
+    # Personal configuration.
     install_fonts
     install_dotfiles
+
+    # Final setup.
     configure_dms
     configure_zsh
+
+    verify_installation
     show_summary
 }
 
