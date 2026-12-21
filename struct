@@ -1,0 +1,17 @@
+fedoradux/
+├── install.sh
+├── packages.sh
+├── README.md
+│
+├── fastfetch/
+│   └── .config/fastfetch/
+├── kitty/
+│   └── .config/kitty/
+├── nvim/
+│   └── .config/nvim/
+├── zsh/
+│   └── .zshrc
+├── yazi/
+│   └── .config/yazi/
+└── hyprland/
+    └── .config/hypr/
