@@ -1,17 +1,38 @@
 fedoradux/
-├── install.sh
-├── packages.sh
-├── README.md
+├── foot/
+│   └── .config/
+│       └── foot/
+│           ├── foot.ini
+│           └── themes/
+│
+├── kitty/
+│   └── .config/
+│       └── kitty/
+│           ├── kitty.conf
+│           ├── dank-tabs.conf
+│           └── dank-theme.conf
+│
+├── nvim/
+│   └── .config/
+│       └── nvim/
+│           ├── init.lua
+│           ├── lua/
+│           ├── lazy-lock.json
+│           ├── lazyvim.json
+│           ├── stylua.toml
+│           └── README.md
+│
+├── zsh/
+│   └── .config/
+│       └── zsh/
+│           ├── .zshrc
+│           └── .p10k.zsh
 │
 ├── fastfetch/
-│   └── .config/fastfetch/
-├── kitty/
-│   └── .config/kitty/
-├── nvim/
-│   └── .config/nvim/
-├── zsh/
-│   └── .zshrc
-├── yazi/
-│   └── .config/yazi/
-└── hyprland/
-    └── .config/hypr/
+│   └── .config/
+│       └── fastfetch/
+│           ├── config.jsonc
+│           └── arch
+│
+├── .gitignore
+└── README.md

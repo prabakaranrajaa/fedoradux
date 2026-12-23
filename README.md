@@ -16,7 +16,9 @@ Shell: Zsh
 Editor: Neovim
 File Manager: Yazi
 Font: JetBrainsMono Nerd Font
-Terminal Multiplexer / Tools: GNU Stow, Fastfetch, Eza, Zoxide, Ripgrep
+Dotfiles Manager: GNU Stow
+System Information: Fastfetch
+File Utilities: Eza, Zoxide, Ripgrep
 Media Player: MPV
 System Monitoring: Btop and Htop
 🖥️ Applications
@@ -67,7 +69,7 @@ The installer will configure your Fedora environment and install the selected ap
 bash
 sudo reboot
 
-📦 Installed COPR Repositories
+📦 COPR Repositories
 
 FedoraDux uses the following COPR repositories:
 
@@ -85,15 +87,15 @@ mkdir -p ~/.local/share/fonts/JetBrainsMono
 cd /tmp
 
 curl -fLo JetBrainsMono.zip \
-https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
+  https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
 
 unzip -o JetBrainsMono.zip \
--d ~/.local/share/fonts/JetBrainsMono
+  -d ~/.local/share/fonts/JetBrainsMono
 
 fc-cache -fv
 
 
-Verify:
+Verify installation:
 
 bash
 fc-list | grep -i "JetBrainsMono Nerd Font"
@@ -113,8 +115,7 @@ fedoradux/
 
 Each configuration directory is managed using GNU Stow.
 
-Example:
-
+Apply dotfiles manually
 bash
 stow fastfetch
 stow kitty
@@ -124,40 +125,28 @@ stow yazi
 stow hyprland
 
 🛠️ Useful Commands
-
-Update Fedora:
-
+Update Fedora
 bash
 sudo dnf upgrade --refresh -y
 
-
-Update FedoraDux:
-
+Update FedoraDux
 bash
 cd ~/fedoradux
 git pull
 
-
-Reapply dotfiles:
-
+Reapply dotfiles
 bash
 stow --restow fastfetch kitty nvim zsh yazi hyprland
 
-
-Check Hyprland:
-
+Check Hyprland
 bash
 hyprctl version
 
-
-Check Kitty:
-
+Check Kitty
 bash
 kitty --version
 
-
-Check DMS:
-
+Check DUX Modular Shell
 bash
 dms --version
 
@@ -167,29 +156,30 @@ Install only the applications I need.
 Manage configurations with GNU Stow.
 Automate repetitive installation tasks.
 Keep everything reproducible.
-Make a clean, fast, and beautiful Linux desktop.
+Build a clean, fast, and beautiful Linux desktop.
 📸 Screenshots
 
 Screenshots of my FedoraDux desktop will be added here.
 
+<!-- Add screenshots here -->
+
 ⚠️ Disclaimer
 
-This is my personal Fedora configuration project.
+This is my personal Fedora configuration and dotfiles project.
 
 The installation script may modify system packages, repositories, shell settings, and user configuration files. Review the scripts before running them.
 
-Tested configuration:
-
-Fedora Minimal
+Tested Configuration
+Fedora Linux Minimal
 Hyprland 0.57.2
 Kitty 0.51.1
 DUX Modular Shell 2.1.2
-AMD Radeon graphics
+AMD Radeon Graphics
 
 Other Fedora versions and hardware configurations may require adjustments.
 
 📜 License
 
-MIT License (see LICENSE).
+This project is licensed under the MIT License. See LICENSE for details.
 
 Made with ❤️ on Fedora Linux.

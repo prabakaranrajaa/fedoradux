@@ -1,184 +1,184 @@
-e
-z ~/.config
-z ~/.config/zsh
-z ~/.config/nvim
-z nim
-zsh -xlic exit 2> ~/zsh-debug.log
-grep -nE 'fastfetch|nvm|zinit|echo|printf|print|warning' ~/zsh-debug.log | tail -60
-exec zsh -l
-zinit zstatus
-rm .zcompdump
-z ~/.cache
-z Music
-update
-remove fira-code-fonts
-kitten
-z music
-fc-list | grep -i "FiraCode Nerd Font"
-mkdir -p ~/.local/share/fonts\
-\
-cd /tmp\
-\
-curl -fLo FiraCode.zip   https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.zip\
-\
-unzip -o FiraCode.zip -d ~/.local/share/fonts/FiraCode\
-\
-fc-cache -fv
-foot & disown
-mkdir -p ~/.local/share/fonts/JetBrainsMono\
-\
-cd /tmp\
-\
-curl -fLo JetBrainsMono.zip   https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip\
-\
-unzip -o JetBrainsMono.zip   -d ~/.local/share/fonts/JetBrainsMono\
-\
-fc-cache -fv
-n foot.ini
-bash -c "$(curl -sLo- https://superfile.dev/install.sh)"
-spf
-fg
-z nvim
+ls fedoradux/gitadd
 p10k configure
-n .zshrc1.bak
-python --help-all
+ls fedoradux/nvim
+kitty
+z fedoradux/kitty
+z -
+lt3
+alias
 fzf
-which ga
-which glog
-which ls
-which la
-kitten choose-fonts
-mv .zshrc .zshrc.old
-
-tail .zshrc.old
-lglas
-cd ..
-lT
-l.
-lD
-lDD
-lS
+sudo dnf install tmux -y
+nvim ./fedoradux/kitty
+cd fedoradux/foot/.config/foot
+ls kitty/.config/kitty
+cd $1
+builtin cd -- /home/praba/fedoradux/kitty/.config/kitty
+builtin cd -- /home/praba/fedoradux
+rg fedora
+cd fedoradux/kitty/.config/kitty
+z remove config
+z remove ~/fedoradux/kitty/.config
+z remove ~/.local/share/zoxide/db.zo
+zoxide remove ~/fedoradux/kitty/.config
+z config
+z ..
+cat ~/.config/zsh/.zshrc
+nvim .zshrc
+nvim
+ld
+ps
+stow kitty
+zoxide remove ~/fedoradux/kitty
+zoxide remove ~/fedoradux/kitty/.config/kitty
+z kitty
+sudo dnf install fastfetch
+fastfetch
+z fastfetch
+nvim ~/.config/zsh/.zshrc
+cd /
+cd etc
+less hosts
+less passwd
+less host.conf
+less zshenv
+less zshrc
+less zprofile
+cd fonts
+less fonts.conf
+cd conf.d
+cd ssh
+cd Downloads
+cd -
+ls -A
+ls --almost-all
+ls --almost-all -a
 yazi
-z co
-cd fedoradux/fastfetch
-bindkey -M emacs '^R'
-n kitty.conf
-mv .zshrc .zshrc.old1
-mv .zshrc.bak .zshrc
-mv .zshrc .zshrc.bak
-mv .zshrc .zshrc.OldGood
-mv .zshrc.old1 .zshrc
-builtin cd -- /home/praba/.config
-bat ~/.config/zsh/history
-install tmux
-install imv
-yt-dlp 'https://youtu.be/izbydia9jz4?si=7NqnBY5jmeQ05zhv'
-mpv --version
-echo "$XDG_SESSION_TYPE"
-mpv --no-config --vo=gpu --hwdec=no --version
-mpv --no-config --vo=xv --hwdec=no "/home/praba/Videos/Narivetta - Minnalvala Video Song ï½ƒ¼ Tovino Thomas, Anuraj Manohar, Jakes Bejoy, Sid Sriram, Sithara [izbydia9jz4].webm"
-mpv --no-config --vo=gpu --gpu-api=opengl --hwdec=no "/home/praba/Videos/Narivetta - Minnalvala Video Song ï½ƒ¼ Tovino Thomas, Anuraj Manohar, Jakes Bejoy, Sid Sriram, Sithara [izbydia9jz4].webm"
-mkdir -p ~/.config/mpv\
-nvim ~/.config/mpv/mpv.conf
-mpv Narivetta\ -\ Minnalvala\ Video\ Song\ ï½ƒ¼\ Tovino\ Thomas,\ Anuraj\ Manohar,\ Jakes\ Bejoy,\ Sid\ Sriram,\ Sithara\ \[izbydia9jz4\].webm
-glxinfo -B
-nvim ~/.config/yazi/yazi.toml
-rm ~/.config/yazi/yazi.toml
-install rex
-rex
-rex -v
-remove rex
-remove Rex
-sudo dnf autoremove
-date
-builtin cd -- /home/praba/Public
-z 
-builtin cd -- /home/praba/Desktop
-builtin cd -- /home/praba/Pictures
-n .zshrc.old
-n .zshrc.bak
-n .zshrc.OldGood
-l
-lfile
-lnew
-ldir
-lg
-mv .zshrc .zshrc.OldGood1
-top
+fc-list
+fc-list | less
+fc-list | less | bat
+fc-list | bat | less
 lt
 lt2
-lt3
-which ld
-ps
-history
-alias
-tmux
-btop
-n .zshrc
-cd fedoradux
-git clone --single-branch https://github.com/gpakosz/.tmux.git "oh-my-tmux"
-git clone --single-branch https://github.com/gpakosz/.tmux.git
-z
-ln -s -f /home/praba/fedoradux/.tmux/.tmux.conf .
-la
-cp /home/praba/fedoradux/.tmux/.tmux.conf.local .
-tmux ls
-tmux a
-n /home/praba/fedoradux/.tmux/.tmux.conf
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-tmux new -t myfirst
-jobs
+
+
+~
 cmatrix
-n .zshrc.OldGood1
-n .
-n
-n 
-z sh
-z -
-z foot
-z zsh
-pwd
-z fedoradux
-zoxide remove ~/fedoradux/kitty/.config/kitty
-z config
-z kitty
-z /
-z /home
-z /home/praba
-du -ash * | sort -h
-du -sh * | sort -
-du -sh * 
-du -sh *
-du -shH *
-z /var
-z log
-z journal
-du -sh * | sort -h
+kitten
+sudo dnf upgrade --refresh
+which zsh
+echo "$(which zsh)"
+zsh -V
+zsh -v
+zsh --version
+sudo dnf install gh
+gh auth login
+git status
+git config --global user.name "prabakaranrajaa"\
+git config --global user.email "prabakaranraja@gmail.com"\
+git config --global --list
+ssh -T git@github.com
+sudo dnf install luciole
+luciole
+cat /etc/passwd
+cat /etc/shadow
+sudo cat /etc/shadow
+git config --list --show-origin
+git config --global init.defaultBrach main
+git config --list
+sudo dnf install qutebrowser
+sudo dnf install rmpc
+zsh -ic 'echo $EDITOR'
+sudo dnf install lazygit
+hyprctl version\
+kitty --version\
+dms --version
+hyprctl version\
+kitty --version\
+dms version
+lspci -k | grep -EA3 'VGA|Display'
+dnf list --installed
+rpm -qa --qf '%{NAME}\n' | sort
+dnf repoquery --userinstalled --qf '%{name}'
+dnf history userinstalled
+lazygit
+sudo chmod 700 install.sh
+./install.sh --skip-dotfiles
+nvim install.sh
+curl -fsSL https://install.duxlabs.dev | sh
+git clone --depth=1 https://github.com/laustoic/laustoic-wallpaper-repo.git
+sudo dnf install imv
+imv
+which imv
+which imv\
+ls /usr/share/applications/ | grep -i imv
+fc-cache -fv
+dms doctor
+pgrep kitty
+pgrep kitty | kill
+pgrep -a kitty
+pgrep -l kitty
+pgrep -F kitty
+cd /tmp\
+curl -fLo FiraCode.zip https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.zip\
+unzip -o FiraCode.zip -d ~/.local/share/fonts/FiraCode\
+fc-cache -fv
 ls
-z 2ddd69f8fe9c4b6086e1fc6549e0581a
-sudo journalctl --disk-usage
-sudo journalctl --vacuum-time=2d
-ll
-sudo journalctl --vacuum-time=1d
-getcap /usr/bin/ping
-sudo getcap /usr/bin/ping
-fastfetch --logo arch
-fastfetch --logo windows
-fastfetch --logo mac
-fastfetch --logo maC
-fastfetch
-zshconfig
+pwd
+git clone --depth=1 git@github.com:prabakaranrajaa/fedoradux.git
+z ~/.config
+zoxide remove /etc/fonts/conf.d
+z conf
+cd zh
+z zsh
+chmod +x history
+chmod 700 history
+chmod 600 history
+tmux new -t NewWork
+cd .config
+cd nvim
+lll
+z Downloads
+z
+sudo chmod 700 ./install.sh
+./install.sh
+btop
+ya emit config
+ls -la ~/.config/yazi/
+python3 - <<'PY'\
+import tomllib\
+from pathlib import Path\
+\
+config = Path.home() / ".config/yazi"\
+\
+for name in ("yazi.toml", "keymap.toml", "theme.toml"):\
+    path = config / name\
+    if not path.exists():\
+        continue\
+    try:\
+        with path.open("rb") as f:\
+            tomllib.load(f)\
+        print(f"âƒ¼ƒ³ {name}: Valid")\
+    except Exception as e:\
+        print(f"âƒ¼ƒ· {name}: {e}")\
+PY
+yazi --debug
+cd
+cd fedoradux
+nvim ~/.config/yazi/yazi.toml
+nvim ~/.config/yazi/keymap.toml
+nvim ~/Documents/test.txt
+echo $EDITOR
 y
-: 1795360816:0;ssh -V
-: 1795360884:0;ssh-keygen -t ed25519 -C "prabakaranraja@gmail.com"
-: 1795360982:0;eval "$(ssh-agent -s)"
-: 1795361171:0;ls
-: 1795361559:0;z fedoradux
-: 1795361566:0;git init
-: 1795361612:0;git add .
-: 1795361623:0;git stage
-: 1795361037:0;nvim ~/.ssh/id_ed25519.pub
-: 1795361652:0;gs
-: 1795361953:0;z
-: 1795361961:0;z fedoradux
-: 1795361968:0;git init
+env | grep -E '^(EDITOR|VISUAL|YAZI)'
+cc ..
+cd ..
+cd zsh
+ll
+la
+file ~/.config/zsh/history
+head -c 100 ~/.config/zsh/history | od -A x -t x1z
+nvim ~/.config/zsh/history
+z fedoradux
+stow yazi
+: 1798018394:0;z fedoradux
+: 1798018405:0;lazygit

@@ -14,3 +14,14 @@ git commit -m "first commit"
 git remote add origin git@github.com:prabakaranrajaa/fedoradux.git
 git remote -v
 git push -u origin main
+
+
+zsh --version
+sudo dnf install gh
+gh auth login
+git status
+git config --global user.name "prabakaranrajaa"\
+git config --global user.email "prabakaranraja@gmail.com"\
+git config --global --list
+ssh -T git@github.com
+sudo dnf install luciole

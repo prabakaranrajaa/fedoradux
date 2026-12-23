@@ -49,5 +49,4 @@ __pycache__/
 *.pyd
 
 tmux/.config/tmux/plugins
-zsh/.config/zsh/.p10k.zsh
 zsh/.config/zsh/.zcompdump
