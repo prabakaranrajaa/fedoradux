@@ -372,6 +372,8 @@ install_dotfiles() {
     kitty
     nvim
     zsh
+    yazi
+    hyprland
   )
 
   local available=()

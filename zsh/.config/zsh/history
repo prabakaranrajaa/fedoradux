@@ -178,8 +178,8 @@ head -c 100 ~/.config/zsh/history | od -A x -t x1z
 nvim ~/.config/zsh/history
 stow yazi
 z fedoradux
-lazygit
-y
 stow hypr
-: 1798020873:0;y
-: 1798020889:0;lazygit
+y
+lazygit
+: 1798020965:0;y
+: 1798020998:0;lazygit
