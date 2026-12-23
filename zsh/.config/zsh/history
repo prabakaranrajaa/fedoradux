@@ -132,7 +132,6 @@ z zsh
 chmod +x history
 chmod 700 history
 chmod 600 history
-tmux new -t NewWork
 cd .config
 cd nvim
 lll
@@ -177,9 +176,32 @@ file ~/.config/zsh/history
 head -c 100 ~/.config/zsh/history | od -A x -t x1z
 nvim ~/.config/zsh/history
 stow yazi
-z fedoradux
 stow hypr
-y
 lazygit
-: 1798020965:0;y
-: 1798020998:0;lazygit
+kitty --debug-config | grep -i cursor
+grep -n 'cursor_shape' ~/.config/kitty/kitty.conf
+kitty +kitten show_key
+kitty --version
+echo $TERM\
+echo $SHELL
+grep -nEi 'cursor|5 q|6 q|zle-line-init|zle-keymap-select' ~/.config/zsh/.zshrc
+echo $ZDOTDIR
+kitty --config NONE
+ls -la ~/.config/zsh/
+grep -nEi 'cursor|5 q|6 q|zle-line-init|zle-keymap-select' ~/.config/zsh/.p10k.zsh
+grep -nE 'source|plugins|powerlevel10k|zsh-autosuggestions|zsh-vi-mode' ~/.config/zsh/.zshrc
+kitty @ set-cursor-shape block
+kitty --help | grep -i cursor
+echo $XDG_SESSION_TYPE
+kitty --config NONE --override linux_display_server=x11
+kitty --config NONE --override linux_display_server=wayland
+printf '\e[2 q'
+stow mpv
+git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+z fedoradux
+stow tmux
+tmux new -t NewWork
+y
+: 1798036470:0;lazygit
+: 1798036559:0;y
+: 1798036772:0;lazygit
