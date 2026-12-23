@@ -100,7 +100,6 @@ dnf list --installed
 rpm -qa --qf '%{NAME}\n' | sort
 dnf repoquery --userinstalled --qf '%{name}'
 dnf history userinstalled
-lazygit
 sudo chmod 700 install.sh
 ./install.sh --skip-dotfiles
 nvim install.sh
@@ -168,7 +167,6 @@ nvim ~/.config/yazi/yazi.toml
 nvim ~/.config/yazi/keymap.toml
 nvim ~/Documents/test.txt
 echo $EDITOR
-y
 env | grep -E '^(EDITOR|VISUAL|YAZI)'
 cc ..
 cd ..
@@ -178,7 +176,10 @@ la
 file ~/.config/zsh/history
 head -c 100 ~/.config/zsh/history | od -A x -t x1z
 nvim ~/.config/zsh/history
-z fedoradux
 stow yazi
-: 1798018394:0;z fedoradux
-: 1798018405:0;lazygit
+z fedoradux
+lazygit
+y
+stow hypr
+: 1798020873:0;y
+: 1798020889:0;lazygit
