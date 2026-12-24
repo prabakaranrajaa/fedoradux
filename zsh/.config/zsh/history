@@ -4,7 +4,6 @@ ls fedoradux/nvim
 kitty
 z fedoradux/kitty
 z -
-lt3
 alias
 fzf
 sudo dnf install tmux -y
@@ -21,7 +20,6 @@ z remove ~/fedoradux/kitty/.config
 z remove ~/.local/share/zoxide/db.zo
 zoxide remove ~/fedoradux/kitty/.config
 z config
-z ..
 cat ~/.config/zsh/.zshrc
 nvim .zshrc
 nvim
@@ -30,7 +28,6 @@ ps
 stow kitty
 zoxide remove ~/fedoradux/kitty
 zoxide remove ~/fedoradux/kitty/.config/kitty
-z kitty
 sudo dnf install fastfetch
 fastfetch
 z fastfetch
@@ -58,11 +55,9 @@ fc-list | less
 fc-list | less | bat
 fc-list | bat | less
 lt
-lt2
 
 
 ~
-cmatrix
 kitten
 sudo dnf upgrade --refresh
 which zsh
@@ -128,7 +123,6 @@ z ~/.config
 zoxide remove /etc/fonts/conf.d
 z conf
 cd zh
-z zsh
 chmod +x history
 chmod 700 history
 chmod 600 history
@@ -136,7 +130,6 @@ cd .config
 cd nvim
 lll
 z Downloads
-z
 sudo chmod 700 ./install.sh
 ./install.sh
 btop
@@ -170,14 +163,12 @@ env | grep -E '^(EDITOR|VISUAL|YAZI)'
 cc ..
 cd ..
 cd zsh
-ll
 la
 file ~/.config/zsh/history
 head -c 100 ~/.config/zsh/history | od -A x -t x1z
 nvim ~/.config/zsh/history
 stow yazi
 stow hypr
-lazygit
 kitty --debug-config | grep -i cursor
 grep -n 'cursor_shape' ~/.config/kitty/kitty.conf
 kitty +kitten show_key
@@ -200,8 +191,43 @@ stow mpv
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 z fedoradux
 stow tmux
+lazygit
+cmatrix
+tmux list-keys -T prefix
 tmux new -t NewWork
+tmux a
+tmux attach
+tmux ls
+z btop
+ll
+sudo dnf install tree
+z zsh
+tree -a
+z hypr
+z ..
+z cava
+..
+z kitty
+tree
+z
+lt2
+z .config
+lt3
+cat ~/.config/gtk-4.0/dank-colors.css
+cat --plain ~/.config/gtk-4.0/dank-colors.css
+cat -p ~/.config/gtk-4.0/dank-colors.css
+qutebrowser --temp-basedir
+sudo dnf copr enable fnux/qutebrowser-adblock\
+sudo dnf install python3-adblock
+sudo dnf install python3-pip
+python3 -m pip install --user adblock
+python3 -c "import adblock; print('Adblock OK')"
+head -n 1 "$(command -v qutebrowser)"
+python3 -m site --user-site
+sudo cp "$(command -v qutebrowser)" "$(command -v qutebrowser).backup"
+sudo nano "$(command -v qutebrowser)"
+sudo dnf copr remove fnux/qutebrowser-adblock
 y
-: 1798036470:0;lazygit
-: 1798036559:0;y
-: 1798036772:0;lazygit
+stow qutebrowser
+: 1798092700:0;z fedoradux
+: 1798092735:0;lazygit
