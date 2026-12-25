@@ -5,105 +5,123 @@
     "source": "~/.config/fastfetch/arch",
     "type": "file",
     "padding": {
-      "top": 1,
-      "left": 2,
-      "right": 4
-    },
-    "color": {
-      "1": "#ffaa33",
-      "2": "#ff5500"
+      "top": 5,
+      "left": 0,
+      "right": 1
     }
   },
 
   "display": {
-    "separator": "  ",
-    "key": {
-      "width": 12,
-      "type": "string"
-    },
-    "color": {
-      "title": "bold_#ffaa33",
-      "keys": "#6c7a96",
-      "output": "#eceff4"
-    },
-    "size": {
-      "binaryPrefix": "jedec",
-      "maxPrefix": "GB",
-      "ndigits": 1,
-      "spaceBeforeUnit": "always"
-    },
-    "duration": {
-      "abbreviation": true,
-      "spaceBeforeUnit": "always"
-    }
+    "separator": "➜ "
   },
 
   "modules": [
     {
       "type": "title",
-      "format": "\u001b[1;38;2;255;170;51m{user-name}\u001b[0m \u001b[38;2;108;122;150m@\u001b[0m \u001b[1;38;2;255;85;0m{host-name}\u001b[0m"
+      "key": "{#31} user   {#keys}",
+      "format": "{user-name}"
+    },
+    {
+      "type": "command",
+  "key": "{#32}󰇅 hname  {#keys}",
+  "keyColor": "#8BE9FD",
+  "outputColor": "#8BE9FD",
+      "text": "v=$(hostname); ~/.config/fastfetch/shorten.sh \"$v\" '139,233,253'"
+    },
+    {
+      "type": "command",
+      "key": "{#33}󰇅 host   {#keys}",
+      "text": "v=$(hostnamectl chassis); ~/.config/fastfetch/shorten.sh \"$v\" '255,184,108'"
+    },
+    {
+      "type": "command",
+      "key": "{#34}󰅐 uptime {#keys}",
+      "text": "v=$(uptime -p); ~/.config/fastfetch/shorten.sh \"$v\" '189,147,249'"
+    },
+    {
+      "type": "command",
+      "key": "{#31}󰣇 distro {#keys}",
+      "text": ". /etc/os-release; ~/.config/fastfetch/shorten.sh \"$PRETTY_NAME\" '80,250,123'"
+    },
+    {
+      "type": "command",
+      "key": "{#35} kernel {#keys}",
+      "text": "v=$(uname -sr); ~/.config/fastfetch/shorten.sh \"$v\" '255,85,85'"
+    },
+    {
+      "type": "command",
+      "key": "{#36} bootmgr{#keys}",
+      "text": "v=$(bootctl status 2>/dev/null | awk -F': ' '/Product:/ {print $2; exit}'); ~/.config/fastfetch/shorten.sh \"${v:-Unknown}\" '241,250,140'"
+    },
+    {
+      "type": "command",
+      "key": "{#32} init   {#keys}",
+      "text": "v=$(ps -p 1 -o comm=); ~/.config/fastfetch/shorten.sh \"$v\" '98,114,164'"
+    },
+    {
+      "type": "command",
+      "key": "{#38} OS Age {#keys}",
+      "text": "b=$(stat -c %W /); c=$(date +%s); if [ \"$b\" -gt 0 ]; then v=\"$(((c-b)/86400)) days\"; else v=Unknown; fi; ~/.config/fastfetch/shorten.sh \"$v\" '255,20,147'"
+    },
+    {
+      "type": "command",
+      "key": "{#39}󰏖 pkgs   {#keys}",
+      "text": "v=$(rpm -qa | wc -l); ~/.config/fastfetch/shorten.sh \"$v (rpm)\" '0,255,255'"
+    },
+    {
+      "type": "command",
+      "key": "{#31} wm     {#keys}",
+      "text": "v=${XDG_CURRENT_DESKTOP:-Hyprland}; ~/.config/fastfetch/shorten.sh \"$v\" '255,110,110'"
+    },
+    {
+      "type": "command",
+      "key": "{#32} lm     {#keys}",
+      "text": "v=$(basename \"$(readlink /etc/systemd/system/display-manager.service 2>/dev/null)\"); v=${v%.service}; ~/.config/fastfetch/shorten.sh \"$v\" '186,85,211'"
+    },
+    {
+      "type": "command",
+      "key": "{#33} term   {#keys}",
+      "text": "v=${TERM:-foot}; ~/.config/fastfetch/shorten.sh \"$v\" '229,192,123'"
+    },
+    {
+      "type": "command",
+      "key": "{#36} shell  {#keys}",
+      "text": "v=$(basename \"$SHELL\"); ~/.config/fastfetch/shorten.sh \"$v\" '152,195,121'"
+    },
+    {
+      "type": "command",
+      "key": "{#31}󰍛 cpu    {#keys}",
+      "text": "v=$(awk -F: '/model name/ {sub(/^[ \\t]+/, \"\", $2); print $2; exit}' /proc/cpuinfo); ~/.config/fastfetch/shorten.sh \"$v\" '224,108,117'"
+    },
+    {
+      "type": "command",
+      "key": "{#32}󰍛 gpu    {#keys}",
+      "text": "v=$(lspci -nn | grep -iE 'VGA|3D|Display' | head -1 | sed 's/.*: //'); ~/.config/fastfetch/shorten.sh \"${v:-Unknown}\" '97,175,239'"
+    },
+    {
+      "type": "command",
+      "key": "{#33}󰇄 monitor{#keys}",
+      "text": "v=$(hyprctl monitors | awk '/Monitor/ {print $2; exit}'); ~/.config/fastfetch/shorten.sh \"${v:-Unknown}\" '46,196,182'"
+    },
+    {
+      "type": "command",
+      "key": "{#36} memory {#keys}",
+      "text": "v=$(free -h | awk '/Mem:/ {print $3 \" / \" $2}'); ~/.config/fastfetch/shorten.sh \"$v\" '250,179,135'"
+    },
+    {
+      "type": "command",
+      "key": "{#31}󰉉 root   {#keys}",
+      "text": "v=$(df -h / | awk 'NR==2 {print $3 \" / \" $2}'); ~/.config/fastfetch/shorten.sh \"$v\" '203,120,255'"
+    },
+    {
+      "type": "command",
+      "key": "{#32} home   {#keys}",
+      "text": "v=$(df -h /home | awk 'NR==2 {print $3 \" / \" $2}'); ~/.config/fastfetch/shorten.sh \"$v\" '166,226,46'"
     },
     {
       "type": "custom",
-      "format": "\u001b[1;38;2;255;170;51m  SYSTEM INFORMATION\u001b[0m"
+      "format": "\u001b[31m  \u001b[33m  \u001b[34m  \u001b[35m  \u001b[36m  \u001b[37m  \u001b[90m  \u001b[32m "
     },
-    {
-      "type": "os",
-      "key": "󰣇 OS",
-      "format": "{name} {version}"
-    },
-    {
-      "type": "host",
-      "key": "󰌢 HOST",
-      "format": "{name}"
-    },
-    {
-      "type": "kernel",
-      "key": "󰌽 KERNEL",
-      "format": "{release}"
-    },
-    {
-      "type": "uptime",
-      "key": "󰥔 UPTIME"
-    },
-    {
-      "type": "wm",
-      "key": "󰖲 WM",
-      "format": "{pretty-name}"
-    },
-    {
-      "type": "custom",
-      "format": "\u001b[1;38;2;255;170;51m  DEVELOPMENT ENVIRONMENT\u001b[0m"
-    },
-    {
-      "type": "shell",
-      "key": "󰆍 SHELL"
-    },
-    {
-      "type": "terminal",
-      "key": "󰞷 TERMINAL"
-    },
-    {
-      "type": "packages",
-      "key": "󰏖 PACKAGES",
-      "format": "{all}"
-    },
-    {
-      "type": "custom",
-      "format": "\u001b[1;38;2;255;170;51m  HARDWARE\u001b[0m"
-    },
-    {
-      "type": "memory",
-      "key": "󰍛 MEMORY",
-      "format": "{used} / {total}"
-    },
-    {
-      "type": "custom",
-      "format": ""
-    },
-    {
-      "type": "custom",
-      "format": "  \u001b[38;2;255;85;85m●\u001b[0m  \u001b[38;2;255;170;51m●\u001b[0m  \u001b[38;2;241;250;140m●\u001b[0m  \u001b[38;2;80;250;123m●\u001b[0m  \u001b[38;2;139;233;253m●\u001b[0m  \u001b[38;2;189;147;249m●\u001b[0m  \u001b[38;2;255;121;198m●\u001b[0m  \u001b[38;2;236;239;244m●\u001b[0m"
-    }
+
   ]
 }

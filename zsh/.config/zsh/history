@@ -106,7 +106,6 @@ which imv
 which imv\
 ls /usr/share/applications/ | grep -i imv
 fc-cache -fv
-dms doctor
 pgrep kitty
 pgrep kitty | kill
 pgrep -a kitty
@@ -132,7 +131,6 @@ lll
 z Downloads
 sudo chmod 700 ./install.sh
 ./install.sh
-btop
 ya emit config
 ls -la ~/.config/yazi/
 python3 - <<'PY'\
@@ -168,7 +166,6 @@ file ~/.config/zsh/history
 head -c 100 ~/.config/zsh/history | od -A x -t x1z
 nvim ~/.config/zsh/history
 stow yazi
-stow hypr
 kitty --debug-config | grep -i cursor
 grep -n 'cursor_shape' ~/.config/kitty/kitty.conf
 kitty +kitten show_key
@@ -189,9 +186,7 @@ kitty --config NONE --override linux_display_server=wayland
 printf '\e[2 q'
 stow mpv
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-z fedoradux
 stow tmux
-lazygit
 cmatrix
 tmux list-keys -T prefix
 tmux new -t NewWork
@@ -227,7 +222,91 @@ python3 -m site --user-site
 sudo cp "$(command -v qutebrowser)" "$(command -v qutebrowser).backup"
 sudo nano "$(command -v qutebrowser)"
 sudo dnf copr remove fnux/qutebrowser-adblock
-y
 stow qutebrowser
-: 1798092700:0;z fedoradux
-: 1798092735:0;lazygit
+z fedoradux
+lazygit
+sudo dnf copr enable varlad/zellij\
+sudo dnf install zellij
+zellij
+sudo dnf install inxi
+inxi -Fz
+sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+sudo dnf clean all\
+sudo dnf makecache
+sudo dnf install steam
+sudo dnf install mesa-dri-drivers mesa-vulkan-drivers
+steam
+sudo dnf install bluez bluez-tools blueman
+sudo systemctl enable --now bluetooth
+systemctl status bluetooth
+ls /dev/input/
+sudo dnf install joystick
+jstest /dev/input/js0
+sudo dnf remove inxi
+sudo dnf remove steam
+sudo dnf autoremove
+sudo dnf remove joystick
+rpm -qf /usr/bin/matugen
+sudo dnf provides /usr/bin/matugen
+rpm -qp --requires ~/Downloads/ryoku-extras*.rpm | grep -i matugen
+find ~/.cache /var/cache/dnf -name 'ryoku-extras*.rpm' 2>/dev/null
+cat -p ~/.local/state/ryoku/shell-install.log
+sudo dnf download --destdir=/tmp ryoku-extras
+rpm -qlp /tmp/ryoku-extras-*.rpm | grep matugen
+rpm -qp --dump /tmp/ryoku-extras-*.rpm | grep '/usr/bin/matugen'
+sha256sum /usr/bin/matugen
+matugen --version
+mkdir -p /tmp/ryoku-check\
+cd /tmp/ryoku-check\
+\
+rpm2cpio /tmp/ryoku-extras-*.rpm | cpio -idmv ./usr/bin/matugen\
+\
+./usr/bin/matugen --version
+cat /usr/share/ryoku/extras/matugen.json
+rpm -qpl /tmp/ryoku-extras-*.rpm
+rpm -qp --scripts /tmp/ryoku-extras-*.rpm
+rpm -qp --requires /tmp/ryoku-extras-*.rpm
+curl -fsSL https://shell.ryoku.dev/install.sh | bash
+stow hypr
+qs
+btop
+dms doctor
+dms
+sudo dnf remove bluez bluez-tools blueman
+dms run
+sudo systemctl --user enable --now dms
+systemctl --user list-dependencies dms.service
+systemctl --user status graphical-session.target
+echo "Desktop: $XDG_CURRENT_DESKTOP"\
+echo "Session: $XDG_SESSION_TYPE"\
+echo "Desktop session: $XDG_SESSION_DESKTOP"
+systemctl --user cat dms.service
+loginctl show-session "$XDG_SESSION_ID" -p Type -p Desktop -p State
+systemctl --user show-environment | grep -E 'WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE'
+systemctl --user is-active graphical-session.target
+systemctl --user status hyprland-session.target\
+systemctl --user status graphical-session.target
+systemctl --user list-unit-files | grep -E 'session.target|graphical'
+systemctl --user start graphical-session.target
+systemctl --user status
+systemctl --user cat graphical-session.target
+systemctl status display-manager
+mkdir -p ~/.config/systemd/user\
+nano ~/.config/systemd/user/hyprland-session.target
+systemctl --user daemon-reload
+systemctl --user start hyprland-session.target
+systemctl --user is-active hyprland-session.target\
+systemctl --user is-active graphical-session.target
+systemctl --user enable --now dms
+systemctl --user status dms.service
+~~
+chmod +x ~/.config/fastfetch/shorten.sh
+~/.config/fastfetch/shorten.sh "NVIDIA GeForce RTX 4060"
+y
+: 1798175300:0;fastfetch --config ~/.config/fastfetch/config.jsonc
+: 1798175615:0;fastfetch --structure title:command:command:command
+: 1798175692:0;~/.config/fastfetch/shorten.sh "$(hostname)"
+: 1798175718:0;fastfetch --structure command
+: 1798175729:0;fastfetch --config ~/.config/fastfetch/config.jsonc --show-errors
+: 1798176102:0;z fedoradux
+: 1798176107:0;lazygit
