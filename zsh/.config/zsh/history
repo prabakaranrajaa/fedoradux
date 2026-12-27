@@ -22,9 +22,7 @@ zoxide remove ~/fedoradux/kitty/.config
 z config
 cat ~/.config/zsh/.zshrc
 nvim .zshrc
-nvim
 ld
-ps
 stow kitty
 zoxide remove ~/fedoradux/kitty
 zoxide remove ~/fedoradux/kitty/.config/kitty
@@ -44,7 +42,6 @@ cd fonts
 less fonts.conf
 cd conf.d
 cd ssh
-cd Downloads
 cd -
 ls -A
 ls --almost-all
@@ -54,7 +51,6 @@ fc-list
 fc-list | less
 fc-list | less | bat
 fc-list | bat | less
-lt
 
 
 ~
@@ -115,7 +111,6 @@ cd /tmp\
 curl -fLo FiraCode.zip https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.zip\
 unzip -o FiraCode.zip -d ~/.local/share/fonts/FiraCode\
 fc-cache -fv
-ls
 pwd
 git clone --depth=1 git@github.com:prabakaranrajaa/fedoradux.git
 z ~/.config
@@ -125,7 +120,6 @@ cd zh
 chmod +x history
 chmod 700 history
 chmod 600 history
-cd .config
 cd nvim
 lll
 z Downloads
@@ -151,8 +145,6 @@ for name in ("yazi.toml", "keymap.toml", "theme.toml"):\
         print(f"âƒ¼ƒ· {name}: {e}")\
 PY
 yazi --debug
-cd
-cd fedoradux
 nvim ~/.config/yazi/yazi.toml
 nvim ~/.config/yazi/keymap.toml
 nvim ~/Documents/test.txt
@@ -161,7 +153,6 @@ env | grep -E '^(EDITOR|VISUAL|YAZI)'
 cc ..
 cd ..
 cd zsh
-la
 file ~/.config/zsh/history
 head -c 100 ~/.config/zsh/history | od -A x -t x1z
 nvim ~/.config/zsh/history
@@ -187,27 +178,18 @@ printf '\e[2 q'
 stow mpv
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 stow tmux
-cmatrix
 tmux list-keys -T prefix
-tmux new -t NewWork
 tmux a
 tmux attach
 tmux ls
 z btop
-ll
 sudo dnf install tree
-z zsh
 tree -a
 z hypr
 z ..
 z cava
-..
 z kitty
 tree
-z
-lt2
-z .config
-lt3
 cat ~/.config/gtk-4.0/dank-colors.css
 cat --plain ~/.config/gtk-4.0/dank-colors.css
 cat -p ~/.config/gtk-4.0/dank-colors.css
@@ -223,8 +205,6 @@ sudo cp "$(command -v qutebrowser)" "$(command -v qutebrowser).backup"
 sudo nano "$(command -v qutebrowser)"
 sudo dnf copr remove fnux/qutebrowser-adblock
 stow qutebrowser
-z fedoradux
-lazygit
 sudo dnf copr enable varlad/zellij\
 sudo dnf install zellij
 zellij
@@ -269,7 +249,6 @@ rpm -qp --requires /tmp/ryoku-extras-*.rpm
 curl -fsSL https://shell.ryoku.dev/install.sh | bash
 stow hypr
 qs
-btop
 dms doctor
 dms
 sudo dnf remove bluez bluez-tools blueman
@@ -302,11 +281,179 @@ systemctl --user status dms.service
 ~~
 chmod +x ~/.config/fastfetch/shorten.sh
 ~/.config/fastfetch/shorten.sh "NVIDIA GeForce RTX 4060"
+fastfetch --config ~/.config/fastfetch/config.jsonc
+fastfetch --structure title:command:command:command
+~/.config/fastfetch/shorten.sh "$(hostname)"
+fastfetch --structure command
+fastfetch --config ~/.config/fastfetch/config.jsonc --show-errors
+lazygit
+ip a
+nvim
+btop
+\
+echo $ZSH_VERSION\
+\
+#\
+echo $ZDOTDIR\
+\
+#\
+echo $ZINIT_HOME\
+\
+#\
+zinit list\
+\
+#\
+echo $fpath\
+\
+#\
+fzf --version\
+\
+#\
+zoxide --version\
+yazi --version\
+\
+#\
+eza --version\
+bat --version\
+rg --version\
+\
+#\
+dnf5 --version\
+\
+#\
+time zsh -i -c exit
+zinit report
+print -l $ZINIT_HOME/plugins/*(N)
+rpm -qa | grep -i ryoku
+dnf5 repo list --enabled
+dnf5 repolist --all | grep -i ryoku
+sudo dnf5 config-manager disable REPOSITORY_ID
+dnf5 repolist --all | grep -Ei 'ryoku|lihaohong|sdegler|atim|kuya-carlo|boobaa'
+sudo dnf5 config-manager disable ryoku\
+sudo dnf5 config-manager disable ryoku-copr-atim-lazygit\
+sudo dnf5 config-manager disable ryoku-copr-atim-starship\
+sudo dnf5 config-manager disable ryoku-copr-boobaa-scrcpy\
+sudo dnf5 config-manager disable ryoku-copr-kuya-carlo-v4l2loopback\
+sudo dnf5 config-manager disable ryoku-copr-lihaohong-yazi\
+sudo dnf5 config-manager disable ryoku-copr-sdegler-hyprland
+sudo rm -f /etc/yum.repos.d/ryoku.repo
+sudo dnf5 clean all
+dnf5 repolist --enabled | grep -Ei 'ryoku'
+sudo dnf5 upgrade --refresh
+bat history
+catb history
+catbp history
+cat -p history
+cat history
+catp history
+reload
+cd Music
+./Jailer\ Annoucement\ Theme.mp3
+sudo ./Jailer\ Annoucement\ Theme.mp3
+zstyle -L ':fzf-tab:*'
+zstyle ':fzf-tab:*' switch-group , .
+bindkey | grep -E 'fzf-tab|fzf'
+zstyle -L ':fzf-tab:*' switch-group
+git -C "$ZINIT_HOME/plugins/Aloxaf---fzf-tab" log -1 --format='%h %cs %s'
+zinit list
+zinit --help
+zinit ls
+zinit --ls
+
+eza --tree --level=3 --all .
+sudo efibootmgr
+sudo dnf remove kernel-core-7.3.10-300.fc45.x86_64 kernel-core-7.3.9-300.fc45.x86_64
+sudo grubby --info=ALL
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+reboot
+builtin cd -- /home/praba/.config
+cd .config
+builtin cd -- /home/praba/.config/foot
+update
+cd .tmux
+builtin cd -- /home/praba/Downloads
+zsh -n ~/.config/zsh/.zshrc && source ~/.config/zsh/.zshrc
+clean
+**
+fh
+fcd
+fpkg
+fenv
+imv Wallpapers/wallhaven-7j2mo3.jpg
+bat Wallpapers/wallhaven-5yr1p8.png
+cd Pictures
+chafa
+sudo dnf install chafa
+kill 9598
+kill 9514
+kill 9998
+kill
+ps
+kill 10897
+top
+kill -9 11157
+z fedoradux/kitty/.config/kitty
+cd Downloads
+lt3
+cd fedoradux
+z fedoradux
+lt.
+lt2
+l
+lt
+la
+z zsh
+cd .config/zsh
+../..
+..
+ldir
+lfile
+lg
+fv .zshenv
+fv .config/hypr.bak/hyprland.lua
+which fv\
+type fv
+ff
+nvim .bashrc
+fv .bash_profile .zshenv
+nvim .bash_profile
+fv .bash_profile
+fv .bash_profile .bash_logout
+fv .bash_logout
+sudo ss -lntp
+uptime
+free -h
+df -h
+cd Pictures/Wallpapers
+imv wallhaven-5yr1p8.png
+z .config
+fv
+rpm -qa | wc -l
+nvim ~/.config/nvim/lua/config/options.lua
+builtin cd -- /home/praba/Pictures
+Wallpapers/wallhaven-eyjrgw.jpg
+./Wallpapers/wallhaven-eyjrgw.jpg
+imv ./Wallpapers/wallhaven-eyjrgw.jpg
+Music/Ye\ Engadi\ Porandha.mp3
+mpv Music/Ye\ Engadi\ Porandha.mp3
+mpv
+mpv Music/Jailer\ Theme\ \(Instrumental\).mp3
+tmux
+Pictures
+print -l "Config: $XDG_CONFIG_HOME" "Data: $XDG_DATA_HOME" "Cache: $XDG_CACHE_HOME" "State: $XDG_STATE_HOME" "Zsh: $ZDOTDIR"
+s
+z
+less /home/praba/.config/zsh/.zshrc
+ls -g
+ll -g
+z Music
+tmux new -t NewWork
+tmux new -t NewWork1
+cmatrix
+vi
+z Pictures
+cd
+ls
+ll
 y
-: 1798175300:0;fastfetch --config ~/.config/fastfetch/config.jsonc
-: 1798175615:0;fastfetch --structure title:command:command:command
-: 1798175692:0;~/.config/fastfetch/shorten.sh "$(hostname)"
-: 1798175718:0;fastfetch --structure command
-: 1798175729:0;fastfetch --config ~/.config/fastfetch/config.jsonc --show-errors
-: 1798176102:0;z fedoradux
-: 1798176107:0;lazygit
+: 1798353294:0;lazygit

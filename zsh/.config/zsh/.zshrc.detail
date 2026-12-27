@@ -1,0 +1,727 @@
+# Shell: Zsh
+# Plugin manager: Zinit
+# Prompt: Powerlevel10k with instant prompt
+# Completion: compinit + fzf-tab
+# Suggestions: zsh-autosuggestions
+# Syntax highlighting: fast-syntax-highlighting
+# Fuzzy finder: fzf
+# Navigation: zoxide, Yazi
+# Utilities: eza, bat, ripgrep
+# Package manager: DNF5 / DNF
+
+#Firest create new file ~/.zshenv
+
+# # ============================================================
+# # XDG BASE DIRECTORIES
+# # Fedora Linux | Zsh
+# # ============================================================
+#
+# # Configuration
+# export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+#
+# # Application data
+# export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+#
+# # Cache
+# export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+#
+# # State
+# export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+#
+# # Zsh configuration directory
+# export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
+
+# ============================================================
+# ULTIMATE ZSH CONFIGURATION
+# Fedora Linux | Zinit | Powerlevel10k
+# Developer Environment | Performance | Productivity
+# ============================================================
+
+[[ -o interactive ]] || return
+
+# ============================================================
+# FASTFETCH
+# Show once per tmux session or normal shell environment
+# ============================================================
+
+if (( $+commands[fastfetch] )); then
+
+    if [[ -n "$TMUX" ]]; then
+
+        # Get current tmux session
+        local session_id
+        session_id="$(tmux display-message -p '#{session_id}' 2>/dev/null)"
+
+        if [[ -n "$session_id" ]]; then
+
+            # Check session environment
+            if [[ "$(tmux show-environment -t "$session_id" FASTFETCH_SHOWN 2>/dev/null)" != "FASTFETCH_SHOWN=1" ]]; then
+
+                # Mark as displayed
+                tmux set-environment -t "$session_id" FASTFETCH_SHOWN 1
+
+                fastfetch
+            fi
+
+        fi
+
+    else
+
+        # Normal terminal
+        if [[ -z "$FASTFETCH_SHOWN" ]]; then
+            export FASTFETCH_SHOWN=1
+            fastfetch
+        fi
+
+    fi
+
+fi
+
+# # ------------------------------------------------------------
+# # XDG DIRECTORIES
+# # ------------------------------------------------------------
+#
+# : ${XDG_CONFIG_HOME:="$HOME/.config"}
+# : ${XDG_DATA_HOME:="$HOME/.local/share"}
+# : ${XDG_CACHE_HOME:="$HOME/.cache"}
+# : ${XDG_STATE_HOME:="$HOME/.local/state"}
+# : ${ZDOTDIR:="$XDG_CONFIG_HOME/zsh"}
+#
+# export XDG_CONFIG_HOME XDG_DATA_HOME
+# export XDG_CACHE_HOME XDG_STATE_HOME ZDOTDIR
+
+# ------------------------------------------------------------
+# POWERLEVEL10K INSTANT PROMPT
+# ------------------------------------------------------------
+
+if [[ -r "$XDG_CACHE_HOME"/p10k-instant-prompt-"${(%):-%n}".zsh ]]; then
+  source "$XDG_CACHE_HOME"/p10k-instant-prompt-"${(%):-%n}".zsh
+fi
+# ------------------------------------------------------------
+# ENVIRONMENT
+# ------------------------------------------------------------
+
+# Default applications
+export EDITOR="nvim"
+export VISUAL="nvim"
+export PAGER="less"
+
+# Less configuration
+export LESS="-R"
+
+# Locale
+export LANG="en_US.UTF-8"
+
+# ------------------------------------------------------------
+# ZINIT
+# ------------------------------------------------------------
+
+export ZINIT_HOME="$XDG_DATA_HOME/zinit/zinit.git"
+
+# Install Zinit if missing
+if [[ ! -f "$ZINIT_HOME/zinit.zsh" ]]; then
+
+    command mkdir -p "${ZINIT_HOME:h}"
+
+    command git clone --depth=1 \
+        https://github.com/zdharma-continuum/zinit \
+        "$ZINIT_HOME" || return 1
+
+fi
+
+# Load Zinit
+source "$ZINIT_HOME/zinit.zsh"
+
+# Register Zinit completion
+autoload -Uz _zinit
+(( ${+_comps} )) && _comps[zinit]=_zinit
+
+# ------------------------------------------------------------
+# POWERLEVEL10K
+# ------------------------------------------------------------
+
+zinit ice depth=1
+zinit light romkatv/powerlevel10k
+
+# ------------------------------------------------------------
+# COMPLETION SYSTEM
+# ------------------------------------------------------------
+
+autoload -Uz compinit
+
+command mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+
+compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-$ZSH_VERSION"
+
+# Case-insensitive completion
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+
+# Completion groups
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+
+# Completion colors
+[[ -n "$LS_COLORS" ]] &&
+    zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# ------------------------------------------------------------
+# FZF TAB COMPLETION
+# ------------------------------------------------------------
+#fzf completion integration
+zinit light Aloxaf/fzf-tab
+
+# Autosuggestions
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#b0b0b0'
+zinit light zsh-users/zsh-autosuggestions
+
+# Better history search
+zinit light zdharma-continuum/history-search-multi-word
+
+# Git aliases
+#zinit snippet OMZP::git
+
+
+# ============================================================
+# ZSH SHELL OPTIONS
+# Fedora Linux | Zsh
+# ============================================================
+
+# ------------------------------------------------------------
+# DIRECTORY NAVIGATION
+# ------------------------------------------------------------
+
+# Automatically cd when typing a directory name
+setopt AUTO_CD
+
+# Maintain directory stack
+setopt AUTO_PUSHD
+
+# Ignore duplicate directories in stack
+setopt PUSHD_IGNORE_DUPS
+
+# Suppress directory stack output
+setopt PUSHD_SILENT
+
+# ------------------------------------------------------------
+# INTERACTIVE BEHAVIOR
+# ------------------------------------------------------------
+
+# Allow comments in interactive commands
+setopt INTERACTIVE_COMMENTS
+
+# Disable terminal beep
+setopt NO_BEEP
+
+# ------------------------------------------------------------
+# GLOBBING
+# ------------------------------------------------------------
+
+# Enable extended glob patterns
+setopt EXTENDED_GLOB
+
+# Case-insensitive filename matching
+setopt NO_CASE_GLOB
+
+# Include hidden files in glob patterns
+setopt GLOB_DOTS
+
+# ------------------------------------------------------------
+# PROMPT
+# ------------------------------------------------------------
+
+# Allow parameter and command substitution in prompts
+setopt PROMPT_SUBST
+
+# ------------------------------------------------------------
+# HISTORY CONFIGURATION
+# ------------------------------------------------------------
+
+# History file
+HISTFILE="$XDG_CONFIG_HOME/zsh/history"
+
+# History size
+HISTSIZE=100000
+SAVEHIST=100000
+
+# Create history directory
+command mkdir -p "${HISTFILE:h}"
+
+# Share history between active shells
+setopt SHARE_HISTORY
+
+# Remove older duplicate commands
+setopt HIST_IGNORE_ALL_DUPS
+
+# Remove duplicate entries when saving
+setopt HIST_SAVE_NO_DUPS
+
+# Ignore commands beginning with spaces
+setopt HIST_IGNORE_SPACE
+
+# Remove unnecessary blanks
+setopt HIST_REDUCE_BLANKS
+
+# Verify history expansion before execution
+setopt HIST_VERIFY
+
+# ------------------------------------------------------------
+# NAVIGATION
+# ------------------------------------------------------------
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# ------------------------------------------------------------
+# ZOXIDE
+# ------------------------------------------------------------
+
+if (( $+commands[zoxide] )); then
+    eval "$(zoxide init zsh)"
+fi
+
+# ------------------------------------------------------------
+# EZA
+# ------------------------------------------------------------
+
+if (( $+commands[eza] )); then
+
+    alias ls='eza --icons=auto --group-directories-first'
+    alias ll='eza -lh --icons=auto --git --group-directories-first'
+    alias la='eza -lah --icons=auto --git --group-directories-first'
+    alias l='eza -1 --icons=auto'
+
+    # Tree
+    alias lt='eza --all --tree --level=1 --icons=auto'
+    alias lt2='eza --all --tree --level=2 --icons=auto'
+    alias lt3='eza --all --tree --level=3 --icons=auto'
+    alias lt.='eza --all --tree --icons=auto'
+
+    # Sorting
+    alias lnew='eza -lah --sort=modified --icons=auto'
+    alias lsize='eza -lah --sort=size --icons=auto'
+
+    # File types
+    alias ldir='eza -D --icons=auto'
+    alias lfile='eza -f --icons=auto'
+
+    # Git
+    alias lg='eza -lah --git --icons=auto'
+
+fi
+
+# ------------------------------------------------------------
+# BAT
+# ------------------------------------------------------------
+
+if (( $+commands[bat] )); then
+    alias cat='bat --paging=never'
+    alias catp='bat'
+fi
+
+# ------------------------------------------------------------
+# RIPGREP (RG)
+# ------------------------------------------------------------
+
+alias rgh='rg --smart-case --hidden --glob "!.git"'
+
+# Search files by content
+alias rgi='rg --ignore-case'
+
+# Search filenames
+alias rgf='rg --files --hidden --glob "!.git"'
+
+# Search including line numbers
+alias rgl='rg --line-number'
+
+# ------------------------------------------------------------
+# YAZI
+# ------------------------------------------------------------
+
+if (( $+commands[yazi] )); then
+
+  function y() {
+    local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+    command yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+    command rm -f -- "$tmp"
+  }
+
+fi
+
+# ------------------------------------------------------------
+# FEDORA DNF
+# ------------------------------------------------------------
+
+if (( $+commands[dnf5] )); then
+
+  alias update='sudo dnf5 upgrade --refresh'
+  alias install='sudo dnf5 install'
+  alias remove='sudo dnf5 remove'
+  alias search='dnf5 search'
+  alias info='dnf5 info'
+  alias clean='sudo dnf5 clean all'
+
+
+elif (( $+commands[dnf] )); then
+
+  alias update='sudo dnf upgrade --refresh'
+  alias install='sudo dnf install'
+  alias remove='sudo dnf remove'
+  alias search='dnf search'
+  alias info='dnf info'
+  alias clean='sudo dnf clean all'
+
+fi
+
+# ============================================================
+# FZF CONFIGURATION
+# ZSH | FEDORA | RIPGREP | BAT | FD | EZA
+# ============================================================
+
+if (( $+commands[fzf] )); then
+
+    # --------------------------------------------------------
+    # FZF INITIALIZATION
+    # --------------------------------------------------------
+
+    source <(fzf --zsh)
+
+    # --------------------------------------------------------
+    # DEFAULT OPTIONS
+    # --------------------------------------------------------
+
+    export FZF_DEFAULT_OPTS="
+        --height=65%
+        --layout=reverse
+        --border=rounded
+        --margin=1
+        --padding=1
+        --info=inline
+        --scrollbar=│
+        --marker='>'
+        --pointer='▶'
+        --prompt='❯ '
+        --separator='─'
+        --color=fg:#c0caf5,bg:#1a1b26
+        --color=hl:#7aa2f7,fg+:#c0caf5,bg+:#24283b
+        --color=hl+:#bb9af7,info:#7dcfff
+        --color=prompt:#7aa2f7,pointer:#bb9af7
+        --color=marker:#9ece6a,spinner:#e0af68
+        --color=header:#9ece6a,border:#565f89
+    "
+
+    # --------------------------------------------------------
+    # FILE SEARCH
+    # --------------------------------------------------------
+
+    if (( $+commands[rg] )); then
+
+        export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git"'
+        export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+
+    elif (( $+commands[fd] )); then
+
+        export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+        export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+
+    else
+
+        export FZF_DEFAULT_COMMAND='find . -type f -not -path "*/.git/*"'
+        export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+
+    fi
+
+    # --------------------------------------------------------
+    # FILE PREVIEW
+    # --------------------------------------------------------
+
+    if (( $+commands[bat] )); then
+
+        export FZF_CTRL_T_OPTS="
+            --preview 'bat --color=always --style=numbers --line-range=:150 {} 2>/dev/null'
+            --preview-window=right:55%:wrap
+        "
+
+    elif (( $+commands[cat] )); then
+
+        export FZF_CTRL_T_OPTS=""
+
+    fi
+
+    # --------------------------------------------------------
+    # DIRECTORY SEARCH
+    # --------------------------------------------------------
+
+    if (( $+commands[fd] )); then
+
+        export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+
+    else
+
+        export FZF_ALT_C_COMMAND='find . -type d -not -path "*/.git/*"'
+
+    fi
+
+    if (( $+commands[eza] )); then
+
+        export FZF_ALT_C_OPTS="
+            --preview 'eza --tree --level=2 --icons=auto --color=always {} 2>/dev/null'
+            --preview-window=right:55%:wrap
+        "
+
+    else
+
+        export FZF_ALT_C_OPTS="
+            --preview 'ls -la {} 2>/dev/null'
+            --preview-window=right:55%:wrap
+        "
+
+    fi
+
+    # --------------------------------------------------------
+    # HISTORY SEARCH
+    # --------------------------------------------------------
+
+    export FZF_CTRL_R_OPTS="
+        --height=50%
+        --layout=reverse
+        --border=rounded
+        --preview-window=hidden
+        --prompt='History ❯ '
+    "
+
+    # --------------------------------------------------------
+    # COMPLETION OPTIONS
+    # --------------------------------------------------------
+
+    export FZF_COMPLETION_TRIGGER='**'
+
+    export FZF_COMPLETION_OPTS="
+        --border=rounded
+        --height=60%
+    "
+
+    # --------------------------------------------------------
+    # HELPER FUNCTIONS
+    # --------------------------------------------------------
+
+    # General file search
+    alias ff='fzf'
+
+    # Search files and open in Neovim
+    function fv() {
+        local file
+
+        file="$(fzf --no-multi \
+            --preview 'bat --color=always --style=numbers --line-range=:150 {} 2>/dev/null' \
+            --preview-window=right:55%)" || return 0
+
+        [[ -n "$file" ]] && nvim -- "$file"
+    }
+
+    # Search directories and enter
+    function fcd() {
+        local dir
+
+        if (( $+commands[fd] )); then
+            dir="$(fd --type d --hidden --exclude .git 2>/dev/null | fzf)" || return
+        else
+            dir="$(find . -type d -not -path '*/.git/*' 2>/dev/null | fzf)" || return
+        fi
+
+        [[ -n "$dir" ]] && builtin cd -- "$dir"
+    }
+
+    # Search files and open in Neovim
+    function frg() {
+        local file
+
+        if (( $+commands[rg] )); then
+            file="$(rg --files --hidden --glob '!.git' | fzf \
+                --preview 'bat --color=always --style=numbers --line-range=:150 {} 2>/dev/null' \
+                --preview-window=right:55%)" || return
+        else
+            file="$(find . -type f -not -path '*/.git/*' | fzf)" || return
+        fi
+
+        [[ -n "$file" ]] && nvim -- "$file"
+    }
+
+    # Search Git files
+    function fgit() {
+        git ls-files --cached --others --exclude-standard 2>/dev/null | fzf
+    }
+
+    # Search running processes
+    function fps() {
+        ps -ef | fzf --header-lines=1
+    }
+
+    # Search command history
+    function fh() {
+        fc -rl 1 | fzf --no-sort --tac
+    }
+
+    # Search environment variables
+    function fenv() {
+        env | fzf
+    }
+
+    # Search installed packages
+    function fpkg() {
+        if (( $+commands[dnf5] )); then
+            dnf5 list --installed | fzf
+        elif (( $+commands[dnf] )); then
+            dnf list installed | fzf
+        fi
+    }
+
+fi
+
+# ============================================================
+# FZF-TAB CONFIGURATION
+# ZSH | FEDORA | KITTY | EZA | BAT | CHAFА
+# ============================================================
+
+# must add this show hidden files
+#setopt GLOB_DOTS
+
+if (( $+commands[fzf] )); then
+
+    # --------------------------------------------------------
+    # GROUP NAVIGATION
+    # --------------------------------------------------------
+
+    zstyle ':fzf-tab:*' switch-group ',' '.'
+
+    # --------------------------------------------------------
+    # FZF INTERFACE
+    # --------------------------------------------------------
+
+    zstyle ':fzf-tab:*' fzf-flags \
+        --height=65% \
+        --layout=reverse \
+        --border=rounded \
+        --margin=1 \
+        --padding=1 \
+        --info=inline \
+        --marker='>' \
+        --pointer='▶'
+
+    # --------------------------------------------------------
+    # PREVIEW WINDOW
+    # --------------------------------------------------------
+
+    zstyle ':fzf-tab:*' fzf-preview-window \
+        'right:55%:wrap:border-left'
+
+    # --------------------------------------------------------
+    # GENERAL FILE AND DIRECTORY PREVIEW
+    # --------------------------------------------------------
+
+    zstyle ':fzf-tab:complete:*:*' fzf-preview '
+        if [[ -d "$realpath" ]]; then
+
+            if (( $+commands[eza] )); then
+                eza --tree --level=3 --all \
+                    --icons=always --color=always \
+                    --group-directories-first "$realpath" 2>/dev/null
+            else
+                ls -la "$realpath" 2>/dev/null
+            fi
+
+        elif [[ -f "$realpath" ]]; then
+
+            case "$realpath:l" in
+
+                *.png|*.jpg|*.jpeg|*.webp|*.gif|*.bmp|*.avif)
+                    if (( $+commands[chafa] )); then
+                        chafa --format symbols --colors full \
+                            --size 60x25 "$realpath" 2>/dev/null
+                    fi
+                    ;;
+
+                *)
+                    if (( $+commands[bat] )); then
+                        bat --color=always --style=numbers \
+                            --line-range=:100 "$realpath" 2>/dev/null
+                    else
+                        cat "$realpath" 2>/dev/null
+                    fi
+                    ;;
+
+            esac
+        fi
+    '
+
+    # --------------------------------------------------------
+    # GIT PREVIEW
+    # --------------------------------------------------------
+
+    if (( $+commands[git] )); then
+
+        zstyle ':fzf-tab:complete:git-checkout:*' fzf-preview \
+            'git log -8 --oneline --decorate --color=always "$word" 2>/dev/null'
+
+    fi
+
+    # --------------------------------------------------------
+    # PROCESS PREVIEW
+    # --------------------------------------------------------
+
+    zstyle ':fzf-tab:complete:kill:*' fzf-preview \
+        'ps -p "$word" -o pid,ppid,stat,comm,args 2>/dev/null'
+
+    # --------------------------------------------------------
+    # DNF5 / DNF PREVIEW
+    # --------------------------------------------------------
+
+    if (( $+commands[dnf5] )); then
+
+        zstyle ':fzf-tab:complete:dnf5:*' fzf-preview \
+            'dnf5 info "$word" 2>/dev/null'
+
+    elif (( $+commands[dnf] )); then
+
+        zstyle ':fzf-tab:complete:dnf:*' fzf-preview \
+            'dnf info "$word" 2>/dev/null'
+
+    fi
+
+    # --------------------------------------------------------
+    # COMPLETION SEARCH
+    # --------------------------------------------------------
+
+    zstyle ':fzf-tab:*' query-string prefix
+
+fi
+
+# ------------------------------------------------------------
+# FAST SYNTAX HIGHLIGHTING
+# MUST BE LAST AMONG INTERACTIVE HIGHLIGHTING PLUGINS
+# ------------------------------------------------------------
+
+zinit light zdharma-continuum/fast-syntax-highlighting
+
+alias reload='source "$ZDOTDIR/.zshrc"'
+alias zshconfig='$EDITOR "$ZDOTDIR/.zshrc"'
+alias p10kconfig='$EDITOR "$ZDOTDIR/.p10k.zsh"'
+alias aliases='$EDITOR "$ZDOTDIR/.zsh_aliases"'
+
+# ------------------------------------------------------------
+# POWERLEVEL10K CONFIGURATION
+# ------------------------------------------------------------
+
+[[ ! -f "$ZDOTDIR/.p10k.zsh" ]] ||
+  source "$ZDOTDIR/.p10k.zsh"
+
+# Backward compatibility with the original location.
+if [[ ! -f "$ZDOTDIR/.p10k.zsh" && -f "$HOME/.p10k.zsh" ]]; then
+  source "$HOME/.p10k.zsh"
+fi
+
+# ============================================================
+# END OF ULTIMATE ZSH CONFIGURATION
+# ============================================================

@@ -8,7 +8,7 @@
 set -Eeuo pipefail
 IFS=$'\n\t'
 
-readonly VERSION="3.0.0"
+readonly VERSION="1.0.0"
 readonly FEDORA_VERSION="45"
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 readonly STATE_DIR="${HOME}/.local/state/fedoradux"
