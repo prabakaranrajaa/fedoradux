@@ -1,0 +1,126 @@
+Your FedoraDux installation follows this sequence:
+
+    Update Fedora
+
+    Refresh repositories and upgrade the system.
+    bash
+
+    sudo dnf5 upgrade --refresh -y
+
+    Install basic dependencies
+
+    Install Git, curl, wget, Zsh, GNU Stow, unzip, and other essentials.
+
+    Install official Dux Shell/Desktop
+
+    Run the official installer:
+    bash
+
+    curl -fsSL https://install.duxlabs.dev | sh
+
+        Select Hyprland.
+
+        Select Kitty.
+
+        Follow all installer prompts.
+
+        Finish the Dux installation completely before continuing.
+
+    Configure COPR repositories
+
+    Enable optional repositories:
+
+        Zen Browser
+
+        Yazi
+
+    Install additional applications
+
+    Install your CLI tools, utilities, media applications, and desktop dependencies.
+
+    Install JetBrainsMono Nerd Font
+
+    Download, extract, and refresh the font cache.
+
+    Configure GNU Stow dotfiles
+
+    Deploy:
+
+        Fastfetch
+
+        Foot
+
+        Kitty
+
+        Neovim
+
+        Zsh
+
+        Yazi
+
+        Hyprland
+
+    Configure Zsh
+
+    Set Zsh as the default login shell.
+
+    Configure NetworkManager
+
+    Enable and start NetworkManager.
+
+    Verify installation
+
+    Check installed applications and report missing components.
+
+
+
+#!/usr/bin/env bash
+
+set -e
+
+echo "===== Updating Fedora ====="
+sudo dnf5 upgrade --refresh -y
+
+echo "===== Installing Dependencies ====="
+sudo dnf5 install -y \
+    git curl wget zsh stow unzip \
+    tar gzip fastfetch neovim \
+    kitty foot NetworkManager \
+    fontconfig
+
+echo "===== Installing Dux Shell/Desktop ====="
+curl -fsSL https://install.duxlabs.dev | sh
+
+echo "===== Configure COPR Repositories ====="
+sudo dnf5 copr enable -y lihaohong/yazi
+
+echo "===== Installing Yazi ====="
+sudo dnf5 install -y yazi
+
+echo "===== Installing JetBrainsMono Nerd Font ====="
+mkdir -p ~/.local/share/fonts
+cd /tmp
+
+wget -q https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz
+
+tar -xf JetBrainsMono.tar.xz -C ~/.local/share/fonts/
+
+fc-cache -fv
+
+echo "===== Configuring Zsh ====="
+chsh -s "$(which zsh)"
+
+echo "===== Enabling NetworkManager ====="
+sudo systemctl enable --now NetworkManager
+
+echo "===== Installation Verification ====="
+
+for app in git curl wget zsh stow fastfetch nvim kitty foot yazi; do
+    if command -v "$app" >/dev/null 2>&1; then
+        echo "[OK] $app"
+    else
+        echo "[MISSING] $app"
+    fi
+done
+
+echo "===== FedoraDux Setup Complete! ====="
